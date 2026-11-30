@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.7 (2026-11-30)
+
+### ✨ Novidades
+
+* Dois toques numa aba do Instagram (Início, Reels, Conversas, Você) recarregam a tela.
+
+### 🐛 Correções
+
+* Reels não fica mais parado no meio de dois vídeos: a tela se reencaixa sozinha quando muda de tamanho ou quando a rolagem para torta.
+
 ## 1.0.6 (2026-11-30)
 
 Primeira versão pública.

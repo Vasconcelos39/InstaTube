@@ -134,6 +134,13 @@ final class InstagramPane {
         webView.evaluateJavascript("window.__instatube && window.__instatube.report();", null);
     }
 
+    /** Volta ao endereço inicial da aba, como se abrisse pela primeira vez. */
+    void reloadFromStart() {
+        loaded = false;
+        clearHistoryOnNextLoad = true;
+        showIfNeeded();
+    }
+
     int getExtraBottomPx() {
         return extraBottomPx;
     }

@@ -204,20 +204,66 @@ public final class InstaTube {
 
     /** Toque engolido (modo Instagram, em Reels ou Conversas). */
     private static void onInstagramTabTapped(View bar, int tab) {
+        int pane = tab == TAB_SHORTS ? InstagramOverlay.PANE_REELS
+                : tab == TAB_SUBS ? InstagramOverlay.PANE_INBOX
+                : tab == TAB_YOU ? InstagramOverlay.PANE_PROFILE
+                : InstagramOverlay.PANE_FEED;
+        int tapsInARow = countTapsInARow(tab);
+        showOverlay(bar, pane);
+
         if (tab == TAB_SHORTS) {
-            showOverlay(bar, InstagramOverlay.PANE_REELS);
             if (TRIPLE_TAP.onTap(SystemClock.uptimeMillis())) {
+                // 3º toque: troca de modo (e cancela o recarregar do 2º toque).
+                cancelPendingRefresh();
                 setInstagramMode(bar, false);
+                return;
             }
-        } else if (tab == TAB_SUBS) {
+            if (tapsInARow == 2) {
+                // 2 toques recarregam, mas no Reels o 2º toque pode ser o começo dos 3
+                // que trocam de modo: espera um instante antes de recarregar.
+                cancelPendingRefresh();
+                pendingRefresh = () -> {
+                    pendingRefresh = null;
+                    refreshPane(pane);
+                };
+                MAIN.postDelayed(pendingRefresh, 400);
+            }
+        } else {
             TRIPLE_TAP.reset();
-            showOverlay(bar, InstagramOverlay.PANE_INBOX);
-        } else if (tab == TAB_HOME) {
-            TRIPLE_TAP.reset();
-            showOverlay(bar, InstagramOverlay.PANE_FEED);
-        } else if (tab == TAB_YOU) {
-            TRIPLE_TAP.reset();
-            showOverlay(bar, InstagramOverlay.PANE_PROFILE);
+            if (tapsInARow == 2) refreshPane(pane);
+        }
+    }
+
+    // Toques seguidos na mesma aba do Instagram (2 = recarregar a tela).
+    private static int tapRowTab = TAB_NONE;
+    private static int tapRowCount;
+    private static long tapRowStartedAt;
+    private static Runnable pendingRefresh;
+
+    private static int countTapsInARow(int tab) {
+        long now = SystemClock.uptimeMillis();
+        if (tab != tapRowTab || now - tapRowStartedAt > 600) {
+            tapRowTab = tab;
+            tapRowCount = 1;
+            tapRowStartedAt = now;
+        } else {
+            tapRowCount++;
+        }
+        return tapRowCount;
+    }
+
+    private static void cancelPendingRefresh() {
+        if (pendingRefresh != null) {
+            MAIN.removeCallbacks(pendingRefresh);
+            pendingRefresh = null;
+        }
+    }
+
+    private static void refreshPane(int pane) {
+        InstagramOverlay overlay = InstagramOverlay.getIfExists();
+        if (overlay != null && overlay.isShowing() && overlay.getShownPane() == pane) {
+            Log.i(TAG, "Recarregando a aba (2 toques)");
+            overlay.refreshShownPane();
         }
     }
 

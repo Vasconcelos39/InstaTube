@@ -157,6 +157,12 @@ final class InstagramOverlay {
         InstaTube.onOverlayHidden();
     }
 
+    /** Recarrega a tela mostrada do começo (2 toques na aba). */
+    void refreshShownPane() {
+        InstagramPane pane = shownPane();
+        if (pane != null) pane.reloadFromStart();
+    }
+
     /** Voltar: primeiro volta dentro do Instagram; sem histórico, fecha a camada. */
     private void handleBack() {
         InstagramPane pane = shownPane();

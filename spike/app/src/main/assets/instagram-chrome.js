@@ -316,6 +316,47 @@
     heldClick = held;
   }, true);
 
+  // Reencaixe do Reel. Quando o WebView muda de altura (o app estica para esconder a
+  // barra, o teclado abre...), o Instagram não reajusta a posição: cada Reel fica um pouco
+  // mais alto e a tela acaba parando no meio de dois vídeos. Aqui guardamos qual elemento
+  // rola o Reels e, depois de mudar de tamanho ou de uma rolagem que parou torta,
+  // alinhamos o Reel que está no meio da tela.
+  var reelScroller = null;
+
+  document.addEventListener('scroll', function (e) {
+    if (!isReelsPage()) return;
+    var t = e.target === document ? document.scrollingElement : e.target;
+    if (t && t.clientHeight > window.innerHeight * 0.5) reelScroller = t;
+  }, { capture: true, passive: true });
+
+  function resnapReel(smooth) {
+    if (!isReelsPage() || touching || !reelScroller || !reelScroller.isConnected) return;
+    var sr = reelScroller.getBoundingClientRect();
+    var el = document.elementFromPoint(sr.left + sr.width / 2, sr.top + sr.height / 2);
+    var item = null;
+    // O Reel é o maior bloco com a mesma altura da área que rola.
+    while (el && el !== reelScroller) {
+      if (Math.abs(el.getBoundingClientRect().height - sr.height) <= 3) item = el;
+      el = el.parentElement;
+    }
+    if (!item) return;
+    var delta = Math.round(item.getBoundingClientRect().top - sr.top);
+    if (Math.abs(delta) > 2 && Math.abs(delta) < sr.height) {
+      reelScroller.scrollBy({ top: delta, behavior: smooth ? 'smooth' : 'auto' });
+      log('reel reencaixado (' + delta + 'px)');
+    }
+  }
+
+  window.addEventListener('resize', function () {
+    requestAnimationFrame(function () { resnapReel(false); });
+    setTimeout(function () { resnapReel(false); }, 300);
+  });
+
+  // A rolagem acabou fora do lugar (o encaixe do Instagram falhou): alinha com suavidade.
+  document.addEventListener('scrollend', function () {
+    setTimeout(function () { resnapReel(true); }, 120);
+  }, { capture: true, passive: true });
+
   window.__instatube = {
     scan: scan,
     report: report,
