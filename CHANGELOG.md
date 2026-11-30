@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.0.6 (2026-11-30)
+
+Primeira versão pública.
+
+### ✨ Novidades
+
+* 3 toques na aba Shorts trocam para o modo Instagram: Início = feed, Shorts = Reels, Inscrições = Conversas, Você = perfil.
+* Duplo toque no Reel curte (sem mutar/desmutar o vídeo).
+* O YouTube pausa e fica na aba Você por baixo do Instagram.
+
+### 🐛 Correções
+
+* Scroll do Reels mais leve e sem a faixa preta embaixo.
+* Login do Instagram volta para a aba certa.
+* Voltar, seleção das abas e ícones corrigidos.
