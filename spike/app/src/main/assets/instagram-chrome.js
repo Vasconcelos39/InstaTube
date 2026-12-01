@@ -96,7 +96,10 @@
   var lastNavHeight = -1;
   function reportNavHeight() {
     var h = 0;
-    if (document.documentElement.getAttribute('data-instatube-page') === 'reels') {
+    // Com uma janela aberta (compartilhar, comentários...), não estica: os botões dela
+    // ficam colados no rodapé e seriam cortados (ex.: o "Enviar" do compartilhamento).
+    var dialogOpen = !!document.querySelector('[role="dialog"]');
+    if (!dialogOpen && document.documentElement.getAttribute('data-instatube-page') === 'reels') {
       var nav = document.querySelector('[data-instatube-hide="bottom-nav"]');
       if (nav && nav.isConnected) h = Math.round(nav.getBoundingClientRect().height);
     }
@@ -189,7 +192,15 @@
     }, delay);
   }
 
+  // Janela (compartilhar, comentários) abriu ou fechou: avisa o app na hora, sem esperar
+  // o scan (que espera o dedo sair da tela), para o "Enviar" aparecer logo.
+  var lastDialogOpen = false;
   var observer = new MutationObserver(function () {
+    var dialogOpen = !!document.querySelector('[role="dialog"]');
+    if (dialogOpen !== lastDialogOpen) {
+      lastDialogOpen = dialogOpen;
+      reportNavHeight();
+    }
     scheduleScan(800);
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
@@ -352,10 +363,6 @@
     setTimeout(function () { resnapReel(false); }, 300);
   });
 
-  // A rolagem acabou fora do lugar (o encaixe do Instagram falhou): alinha com suavidade.
-  document.addEventListener('scrollend', function () {
-    setTimeout(function () { resnapReel(true); }, 120);
-  }, { capture: true, passive: true });
 
   window.__instatube = {
     scan: scan,

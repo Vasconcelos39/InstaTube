@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-30T22:17:45",
-  "description": "## 1.0.7 (2026-11-30)\n\n### ✨ Novidades\n\n* Dois toques numa aba do Instagram (Início, Reels, Conversas, Você) recarregam a tela.\n\n### 🐛 Correções\n\n* Reels não fica mais parado no meio de dois vídeos: a tela se reencaixa sozinha quando muda de tamanho ou quando a rolagem para torta.",
-  "download_url": "https://github.com/Vasconcelos39/InstaTube/releases/download/v1.0.7/patches-1.0.7.mpp",
+  "created_at": "2026-12-01T17:16:31",
+  "description": "## 1.0.8 (2026-12-01)\n\n### 🐛 Correções\n\n* O botão Enviar do compartilhamento no Reels voltou a aparecer (com uma janela aberta, a tela não fica mais esticada).\n* Tirado o reencaixe automático ao fim da rolagem, que podia puxar o Reel de volta.",
+  "download_url": "https://github.com/Vasconcelos39/InstaTube/releases/download/v1.0.8/patches-1.0.8.mpp",
   "signature_download_url": "",
-  "version": "1.0.7"
+  "version": "1.0.8"
 }

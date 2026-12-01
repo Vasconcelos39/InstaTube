@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.8 (2026-12-01)
+
+### 🐛 Correções
+
+* O botão Enviar do compartilhamento no Reels voltou a aparecer (com uma janela aberta, a tela não fica mais esticada).
+* Tirado o reencaixe automático ao fim da rolagem, que podia puxar o Reel de volta.
+
 ## 1.0.7 (2026-11-30)
 
 ### ✨ Novidades
