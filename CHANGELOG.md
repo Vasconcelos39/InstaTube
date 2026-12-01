@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.9 (2026-12-01)
+
+### 🔄 Mudanças
+
+* O app sempre abre no modo YouTube. O modo Instagram vale só enquanto o app está aberto: sair pelo botão Home e voltar mantém o modo, mas fechar o app (ou o Android encerrá-lo) volta para o YouTube.
+
 ## 1.0.8 (2026-12-01)
 
 ### 🐛 Correções

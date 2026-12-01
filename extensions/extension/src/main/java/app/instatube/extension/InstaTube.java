@@ -68,8 +68,11 @@ public final class InstaTube {
     // Ícone/rótulo originais do YouTube, por view de aba (a barra é criada mais de uma vez).
     private static final Map<View, TabOriginal> originals = new WeakHashMap<>();
 
-    private static Boolean instagramMode;
-    private static boolean autoShownOnce;
+    // O modo só vive na memória e vale para uma tela (Activity) do YouTube: abrir o app de
+    // novo (depois de fechar, ou depois do Android encerrar) sempre começa no modo YouTube.
+    // Sair pelo botão Home e voltar mantém o modo, porque a tela continua a mesma.
+    private static boolean instagramMode;
+    private static WeakReference<android.app.Activity> modeActivity = new WeakReference<>(null);
 
     // Gesto atual na barra.
     private static int downTab = TAB_NONE;
@@ -107,10 +110,10 @@ public final class InstaTube {
             String name = lastEnumName;
             lastEnumName = null;
             if (name == null || tab == null) return;
+            resetModeIfNewActivity(tab);
 
             if (HOME_ENUMS.contains(name)) {
                 homeTab = new WeakReference<>(tab);
-                maybeAutoShowFeed(tab);
             } else if (SHORTS_ENUMS.contains(name)) {
                 shortsTab = new WeakReference<>(tab);
                 tab.post(() -> applyVisual(tab, TAB_SHORTS, false));
@@ -268,30 +271,15 @@ public final class InstaTube {
     }
 
     /**
-     * Abrindo o app pelo ícone já no modo Instagram: começa no feed do Instagram
-     * (a aba Início é do Instagram nesse modo). Uma vez por abertura do app, e não quando o
-     * YouTube foi aberto por um link (aí o usuário quer ver o vídeo do link).
+     * Uma tela nova do YouTube (o app foi aberto de novo) sempre começa no modo YouTube.
+     * A barra pode ser recriada dentro da mesma tela; aí o modo continua.
      */
-    private static void maybeAutoShowFeed(View homeTabView) {
-        if (!isInstagramMode(homeTabView.getContext())) return;
-        android.app.Activity activity = InstagramOverlay.findActivity(homeTabView.getContext());
-        if (activity == null || autoShownOnce) return;
-        android.content.Intent intent = activity.getIntent();
-        boolean fromLauncher = intent != null
-                && android.content.Intent.ACTION_MAIN.equals(intent.getAction())
-                && intent.hasCategory(android.content.Intent.CATEGORY_LAUNCHER);
-        if (!fromLauncher) return;
-        autoShownOnce = true;
-        MAIN.postDelayed(() -> {
-            View tab = homeTab.get();
-            if (tab != null && tab.isAttachedToWindow() && isInstagramMode(tab.getContext())) {
-                // O YouTube abre no Início dele, que toca prévias de vídeo sozinho. Por baixo
-                // do Instagram isso gasta bateria e pesa no scroll: manda o YouTube para "Você".
-                moveYouTubeAwayFromAutoplay();
-                View bar = findBar(tab);
-                MAIN.postDelayed(() -> showOverlay(bar, InstagramOverlay.PANE_FEED), 150);
-            }
-        }, 300);
+    private static void resetModeIfNewActivity(View tab) {
+        android.app.Activity activity = InstagramOverlay.findActivity(tab.getContext());
+        if (activity == null || activity == modeActivity.get()) return;
+        modeActivity = new WeakReference<>(activity);
+        if (instagramMode) Log.i(TAG, "App aberto de novo: voltando ao modo YouTube");
+        instagramMode = false;
     }
 
     /**
@@ -305,16 +293,6 @@ public final class InstaTube {
         if (target != null) target.performClick();
     }
 
-    /** A PivotBar que contém esta aba (para o overlay medir a altura certa). */
-    private static View findBar(View tab) {
-        View view = tab;
-        while (view != null) {
-            if (view.getClass().getName().endsWith(".PivotBar")) return view;
-            view = view.getParent() instanceof View ? (View) view.getParent() : null;
-        }
-        return tab;
-    }
-
     // =====================================================================
     // Troca de modo
     // =====================================================================
@@ -322,7 +300,8 @@ public final class InstaTube {
     private static void setInstagramMode(View bar, boolean on) {
         Context context = bar.getContext();
         instagramMode = on;
-        prefs(context).edit().putBoolean(KEY_INSTAGRAM_MODE, on).apply();
+        // Versões antigas salvavam o modo; apaga para não sobrar lixo.
+        prefs(context).edit().remove(KEY_INSTAGRAM_MODE).apply();
         Log.i(TAG, "Modo " + (on ? "Instagram" : "Shorts"));
 
         View shorts = shortsTab.get();
@@ -470,9 +449,6 @@ public final class InstaTube {
     // =====================================================================
 
     private static boolean isInstagramMode(Context context) {
-        if (instagramMode == null) {
-            instagramMode = prefs(context).getBoolean(KEY_INSTAGRAM_MODE, false);
-        }
         return instagramMode;
     }
 
